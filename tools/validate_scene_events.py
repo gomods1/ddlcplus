@@ -27,6 +27,7 @@ for l in open(REPO+"/SceneDescriptions/SceneRules.txt",encoding="utf-8"):
     k=l.split("=",1)[1].split("|")[0].strip()
     if k not in en: print("MISSING RULE KEY",k); bad+=1
 print("problems:",bad)
+scene_bad=bad
 
 # Every translation must have the same keys and placeholders as English.
 import glob, os
@@ -39,4 +40,10 @@ for path in sorted(glob.glob(REPO + "/Localization/*.txt")):
     extra = sorted(set(tr) - set(en))
     ph = [k for k in en if k in tr and sorted(re.findall(r"\{\d\}", en[k])) != sorted(re.findall(r"\{\d\}", tr[k]))]
     status = "ok" if not (missing or extra or ph) else "PROBLEMS"
+    if missing or extra or ph: bad+=1
     print(f"{lang}: {len(tr)} keys {status}" + (f" missing={missing}" if missing else "") + (f" extra={extra}" if extra else "") + (f" placeholders={ph}" if ph else ""))
+
+# Any problem above must fail the run (and a release or CI step that calls this).
+if bad:
+    print(f"FAILED: {scene_bad} scene problem(s), {bad-scene_bad} language file(s) with problems", file=sys.stderr)
+    sys.exit(1)

@@ -43,3 +43,5 @@ python tools/validate_scene_events.py tools . work/script.txt
 
 Checks that every `block:line` in `SceneEvents.txt` still contains its expected text and that
 every key used in `SceneEvents.txt` / `SceneRules.txt` exists in `Localization/en-us.txt`.
+It also checks that every language file has the same keys and placeholders as English, and
+exits with status 1 if anything is wrong.
