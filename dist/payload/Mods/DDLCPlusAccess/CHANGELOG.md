@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.3.2
+
+- Player names with letters such as ř, ž, ł or ő (for example "Jiří" or "Žižek") are read as
+  typed. Before, the mod could mistake them for glitched text and say "glitched name" or
+  "glitched text" instead.
+- R and D answer right away: anything still waiting to be spoken is skipped instead of being
+  read out first.
+- If speech cannot start (prism.dll missing or no speech backend), the mod no longer keeps
+  piling up unspoken lines in memory for the rest of the session.
+
 ## 2.3.1
 
 - Fixed the mod staying silent on some computers. The log showed "Prism failed to start:
