@@ -50,28 +50,22 @@ A comprehensive accessibility mod for **Doki Doki Literature Club Plus** that pr
 
 ### Easy Installation (Recommended)
 
-Use the **[AccessMods Installer](https://github.com/AccessMods/AccessModsInstaller/releases)** for one-click installation:
+1. Download `DDLCPlusAccessibilityInstaller.exe` from the [latest release](https://github.com/gomods1/ddlcplus/releases/latest)
+2. Run it. It finds your game through Steam (or lets you browse to it), shows the installed and latest versions, and installs, updates or uninstalls the mod
+3. It installs MelonLoader 0.7.1 and the mod, and removes the mod's old file `Mods\DDLCScreenReaderMod.dll` if present (otherwise every line would be read twice)
 
-1. Download `AccessModsInstaller.exe` from the [releases page](https://github.com/AccessMods/AccessModsInstaller/releases)
-2. Run the installer and select **Doki Doki Literature Club Plus**
-3. The installer will automatically:
-   - Find your game installation
-   - Install MelonLoader if needed
-   - Download and install the latest mod files
+The installer is screen reader accessible. Run it with `--cli` for a terminal flow.
 
 ### Manual Installation
 
-If you prefer to install manually, you'll also need **MelonLoader** installed in your DDLC Plus directory.
-
-#### Installation Steps
-
-1. Download the mod ZIP from the [latest release](https://github.com/AccessMods/DDLCPlusAccess/releases)
-2. Extract the contents and copy files to your DDLC Plus installation:
-   - `DDLCPlusAccess.dll` → `[DDLC Plus Install Path]\Mods\`
-   - The `DDLCPlusAccess` folder (`prism.dll`, the speech output, and its licences) → `[DDLC Plus Install Path]\Mods\DDLCPlusAccess\` (**without `prism.dll` the mod is silent**)
-   - `UnityAccessibilityLib.dll` → `[DDLC Plus Install Path]\`
-3. Delete `Mods\DDLCScreenReaderMod.dll` if you have it (the mod's old name; otherwise every line is read twice)
-4. Launch DDLC Plus - MelonLoader will automatically load the mod
+1. Download `DDLCPlusAccess-vX.Y.Z.zip` from the [latest release](https://github.com/gomods1/ddlcplus/releases/latest)
+2. Extract **everything** into the DDLC Plus folder (the one with `Doki Doki Literature Club Plus.exe`), keeping the folders. You get:
+   - `version.dll` and `MelonLoader\` (the mod loader)
+   - `UnityAccessibilityLib.dll`
+   - `Mods\DDLCPlusAccess.dll` (the mod)
+   - `Mods\DDLCPlusAccess\prism.dll` (speech output; **without it the mod is silent**), plus licences and this README
+3. Delete `Mods\DDLCScreenReaderMod.dll` if you have it (the mod's old name)
+4. Launch DDLC Plus from Steam
 
 ### Verification
 
