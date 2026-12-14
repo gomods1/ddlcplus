@@ -76,7 +76,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Utilities/SpecialPoemDescriptions.cs** - Maps special poem images in any language variant (`poem_special1_spa`, `_th`, `_original`, `gallery_special*`) to localized `poem.special*` keys; their text quotes the game's own translation
 
-**Utilities/GlitchText.cs** - Detects the game's random glitch text (Latin Extended-A + rare symbols) and replaces it with a localized marker
+**Utilities/GlitchText.cs** - Detects the game's random glitch text (Latin Extended-A + rare symbols) and replaces it with a localized marker; words of the player's chosen name (`PlayerNameProvider`, e.g. "Jiří", "Žižek") are never treated as glitch text
 
 **DescriptionManager.cs** - Localized image titles and descriptions
 

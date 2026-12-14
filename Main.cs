@@ -24,6 +24,9 @@ namespace DDLCPlusAccess
             SpeechService.TextTypeNames = GameTextType.GetTextTypeNames();
             SpeechService.ShouldStoreForRepeat = GameTextType.ShouldStoreForRepeat;
             SpeechService.Start();
+
+            // Player names such as "Jiří" or "Žižek" use letters the glitch detector looks for.
+            GlitchText.PlayerNameProvider = SpeakerMapping.GetPlayerName;
         }
 
         private void InitializeSpeechSystem()
