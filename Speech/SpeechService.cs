@@ -15,6 +15,10 @@ namespace DDLCPlusAccess
     /// call must never freeze a game frame). Callers only enqueue. Text is cleaned with
     /// UnityAccessibilityLib's TextCleaner, duplicates within half a second are dropped, and the last
     /// dialogue line is kept for the repeat key - the same behaviour the mod had before.
+    ///
+    /// An interrupting request (R, D) supersedes everything queued before it: those lines would be
+    /// cut off the moment the interruption reached Prism, so the thread skips them instead of
+    /// sending them first. If Prism cannot start, the queue is closed and nothing more is buffered.
     /// </summary>
     public static class SpeechService
     {
@@ -23,8 +27,26 @@ namespace DDLCPlusAccess
 
         private const double DuplicateWindowSeconds = 0.5;
 
-        private static readonly BlockingCollection<KeyValuePair<string, bool>> s_Queue =
-            new BlockingCollection<KeyValuePair<string, bool>>();
+        private struct Utterance
+        {
+            public string Text;
+            public bool Interrupt;
+
+            /// <summary>Number of interrupting requests made when this one was queued.</summary>
+            public int Generation;
+        }
+
+        private static readonly BlockingCollection<Utterance> s_Queue =
+            new BlockingCollection<Utterance>();
+
+        /// <summary>Guards queueing, so generations follow queue order and Disable is atomic.</summary>
+        private static readonly object s_EnqueueLock = new object();
+
+        /// <summary>Bumped by every interrupting request; older queued lines are stale.</summary>
+        private static volatile int s_Generation;
+
+        /// <summary>Set when Prism failed to start: speech is off for the session.</summary>
+        private static volatile bool s_Disabled;
 
         private static Thread s_Thread;
         private static volatile bool s_Ready;
@@ -132,40 +154,73 @@ namespace DDLCPlusAccess
 
         private static void Enqueue(string text, bool interrupt)
         {
-            if (!s_Queue.IsAddingCompleted)
-                s_Queue.Add(new KeyValuePair<string, bool>(text, interrupt));
+            lock (s_EnqueueLock)
+            {
+                if (s_Disabled)
+                    return;
+                if (interrupt)
+                    s_Generation++;
+                s_Queue.Add(
+                    new Utterance
+                    {
+                        Text = text,
+                        Interrupt = interrupt,
+                        Generation = s_Generation,
+                    }
+                );
+            }
+        }
+
+        /// <summary>Prism could not start: stop accepting speech and free what was queued.</summary>
+        private static void Disable()
+        {
+            lock (s_EnqueueLock)
+            {
+                s_Disabled = true;
+                s_Queue.CompleteAdding();
+            }
+            while (s_Queue.TryTake(out _)) { }
         }
 
         // ------------------------------------------------------------------ speech thread
 
         private static void Run()
         {
+            bool started;
             try
             {
-                if (!InitializePrism())
-                    return;
+                started = InitializePrism();
             }
             catch (Exception ex)
             {
                 ScreenReaderMod.Logger?.Error($"Prism failed to start: {ex}");
+                started = false;
+            }
+            if (!started)
+            {
+                Disable();
                 return;
             }
 
             foreach (var item in s_Queue.GetConsumingEnumerable())
             {
+                // Superseded by a later R/D request: it would only be cut off.
+                if (item.Generation != s_Generation)
+                    continue;
+
                 try
                 {
                     int result = PrismNative.prism_backend_output(
                         s_Backend,
-                        PrismNative.ToUtf8(item.Key),
-                        item.Value
+                        PrismNative.ToUtf8(item.Text),
+                        item.Interrupt
                     );
                     if (result != PrismNative.PRISM_OK)
                     {
                         // On NVDA/JAWS the error may come from the braille half after the line
                         // was already spoken; log it and move on rather than resend.
                         ScreenReaderMod.Logger?.Warning(
-                            $"Prism output failed ({PrismNative.ErrorString(result)}), interrupt={item.Value}: {item.Key}"
+                            $"Prism output failed ({PrismNative.ErrorString(result)}), interrupt={item.Interrupt}: {item.Text}"
                         );
                     }
                 }
